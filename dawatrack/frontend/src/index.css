@@ -1,0 +1,2752 @@
+@import "tailwindcss";
+
+/* =========================================
+   GLOBAL STYLES
+========================================= */
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #17211d;
+  background: #f7f9f8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+.welcome-title
+{
+  color: #f3f4f5;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.2;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;  
+  font-style: italic; 
+  justify-content: center;
+  
+}
+.welcome-description {
+  color: #f3f4f5;
+  font-size: 20px;
+  line-height: 1.8;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: #a7f3d0;
+  color: #064e3b;
+}
+
+/* =========================================
+   SHARED COMPONENTS
+========================================= */
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-50;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-slate-400;
+  }
+}
+
+/* =========================================
+   DAWATRACK LANDING PAGE THEMES
+========================================= */
+
+.auth-shell {
+  --auth-accent: #10b981;
+  --auth-accent-light: #a7f3d0;
+  --auth-accent-dark: #047857;
+  --auth-background: #031c16;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: var(--auth-background);
+  transition: background-color 800ms ease;
+}
+
+/* Customer theme */
+
+.auth-shell.auth-role-customer {
+  --auth-accent: #10b981;
+  --auth-accent-light: #a7f3d0;
+  --auth-accent-dark: #047857;
+  --auth-background: #063c30;
+}
+
+/* Pharmacy theme */
+
+.auth-shell.auth-role-pharmacy {
+  --auth-accent: #38bdf8;
+  --auth-accent-light: #bae6fd;
+  --auth-accent-dark: #0369a1;
+  --auth-background: #102f46;
+}
+
+/* Administrator theme */
+
+.auth-shell.auth-role-admin {
+  --auth-accent: #818cf8;
+  --auth-accent-light: #c7d2fe;
+  --auth-accent-dark: #4338ca;
+  --auth-background: #172554;
+}
+
+
+
+/* Crossfade between customer and pharmacy overlays */
+
+.auth-overlay::before,
+.auth-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transition: opacity 800ms ease;
+}
+
+.auth-overlay::before {
+  background:
+    radial-gradient(
+      circle at 15% 45%,
+      rgba(16, 185, 129, 0.25),
+      transparent 42%
+    ),
+    linear-gradient(
+      112deg,
+      rgba(2, 20, 16, 0.94),
+      rgba(3, 55, 40, 0.78),
+      rgba(2, 20, 16, 0.88)
+    );
+  opacity: 1;
+}
+
+.auth-overlay::after {
+  background:
+    radial-gradient(
+      circle at 15% 45%,
+      rgba(56, 189, 248, 0.24),
+      transparent 42%
+    ),
+    linear-gradient(
+      112deg,
+      rgba(5, 24, 43, 0.96),
+      rgba(13, 66, 91, 0.80),
+      rgba(3, 20, 38, 0.92)
+    );
+  opacity: 0;
+}
+
+.auth-role-pharmacy .auth-overlay::before {
+  opacity: 0;
+}
+
+.auth-role-pharmacy .auth-overlay::after {
+  opacity: 1;
+}
+
+/* Administrator overlay */
+
+.auth-role-admin .auth-overlay::before {
+  background:
+    radial-gradient(
+      circle at 15% 45%,
+      rgba(129, 140, 248, 0.22),
+      transparent 42%
+    ),
+    linear-gradient(
+      112deg,
+      rgba(15, 23, 42, 0.96),
+      rgba(30, 41, 90, 0.82),
+      rgba(15, 23, 42, 0.94)
+    );
+}
+
+/* =========================================
+   LANDING PAGE ENTRANCE ANIMATIONS
+========================================= */
+
+.auth-shell header {
+  animation: headerReveal 0.8s ease both;
+}
+
+.auth-shell section > div:first-child {
+  animation: heroReveal 0.9s 0.15s ease both;
+}
+
+@keyframes videoReveal {
+  from {
+    opacity: 0;
+    transform: scale(1.09);
+  }
+
+  to {
+    opacity: 0.5;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes headerReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroReveal {
+  from {
+    opacity: 0;
+    transform: translateX(-35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* =========================================
+   LOGIN AND REGISTRATION CARD
+========================================= */
+
+.auth-card-wrap {
+  perspective: 1400px;
+}
+
+.auth-card {
+  position: relative;
+  overflow: hidden;
+  transform-origin: center;
+  backface-visibility: hidden;
+  animation: auth-enter 0.55s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.auth-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--auth-accent-dark),
+    var(--auth-accent),
+    var(--auth-accent-light)
+  );
+  transition: background 700ms ease;
+}
+
+.auth-card-login {
+  animation-name: auth-flip-login;
+}
+
+.auth-card-register {
+  animation-name: auth-flip-register;
+}
+
+@keyframes auth-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes auth-flip-register {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(-18deg)
+      translateX(30px) scale(.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: perspective(1200px) rotateY(0)
+      translateX(0) scale(1);
+  }
+}
+
+@keyframes auth-flip-login {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(18deg)
+      translateX(-30px) scale(.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: perspective(1200px) rotateY(0)
+      translateX(0) scale(1);
+  }
+}
+
+/* =========================================
+   CUSTOMER / PHARMACY ACCENT COLOURS
+========================================= */
+
+/* Pharmacy login card accents */
+
+.auth-role-pharmacy .auth-card .text-emerald-700 {
+  color: #0369a1;
+}
+
+.auth-role-pharmacy .auth-card .text-emerald-800 {
+  color: #075985;
+}
+
+.auth-role-pharmacy .auth-card .bg-emerald-50 {
+  background-color: #e0f2fe;
+}
+
+.auth-role-pharmacy .auth-card .border-emerald-100 {
+  border-color: #bae6fd;
+}
+
+.auth-role-pharmacy .auth-card .bg-emerald-500 {
+  background-color: #0284c7;
+}
+
+.auth-role-pharmacy .auth-card .btn-primary {
+  background-color: #0369a1;
+  box-shadow: 0 7px 18px rgba(3, 105, 161, .2);
+}
+
+.auth-role-pharmacy .auth-card .btn-primary:hover {
+  background-color: #075985;
+}
+
+/* Pharmacy selected role button */
+
+.auth-role-pharmacy .auth-card button.bg-white.text-emerald-800 {
+  color: #075985;
+}
+
+/* Pharmacy registration notice */
+
+.auth-role-pharmacy .auth-card .bg-emerald-50 {
+  color: #075985;
+}
+
+/* Administrator accents */
+
+.auth-role-admin .auth-card::before {
+  background: linear-gradient(
+    90deg,
+    #4338ca,
+    #818cf8,
+    #c7d2fe
+  );
+}
+
+/* =========================================
+   INPUT FIELD EFFECTS
+========================================= */
+
+.auth-card .field {
+  min-height: 45px;
+  background: #f8fafc;
+  transition:
+    border-color 300ms ease,
+    box-shadow 300ms ease,
+    background-color 300ms ease;
+}
+
+.auth-card .field:hover {
+  border-color: var(--auth-accent-light);
+}
+
+.auth-card .field:focus {
+  background: #fff;
+  border-color: var(--auth-accent);
+  box-shadow: 0 0 0 4px color-mix(
+    in srgb,
+    var(--auth-accent) 14%,
+    transparent
+  );
+}
+
+/* =========================================
+   BUTTON EFFECTS
+========================================= */
+
+.auth-card .btn-primary {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 7px 18px rgba(4, 120, 87, .18);
+  transition:
+    background-color 500ms ease,
+    box-shadow 300ms ease,
+    transform 300ms ease;
+}
+
+.auth-card .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 11px 25px rgba(4, 120, 87, .27);
+}
+
+.auth-card .btn-primary:active {
+  transform: scale(.98);
+}
+
+.auth-card button,
+.auth-card a {
+  transition:
+    color 400ms ease,
+    background-color 400ms ease,
+    border-color 400ms ease;
+}
+
+/* Pharmacy action button */
+
+.auth-role-pharmacy .auth-card .btn-primary:hover {
+  box-shadow: 0 11px 25px rgba(3, 105, 161, .28);
+}
+
+/* =========================================
+   DASHBOARD PAGE TRANSITIONS
+========================================= */
+
+.dashboard-page-transition {
+  animation: pageFadeShrink 450ms ease both;
+}
+
+@keyframes pageFadeShrink {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   DAWATRACK SIDEBAR
+========================================= */
+
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d1fae5 transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: #a7f3d0;
+  border-radius: 20px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll a {
+  text-decoration: none;
+}
+
+aside {
+  will-change: width, transform;
+}
+
+@media (max-width: 1023px) {
+  aside {
+    box-shadow: 15px 0 45px rgba(15, 23, 42, .08);
+  }
+}
+
+/* =========================================
+   DASHBOARD MEDICINE BACKGROUND
+========================================= */
+
+.medicine-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.medicine-image {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.12) translateY(45px);
+  animation: medicineReveal 24s infinite;
+  will-change: opacity, transform;
+}
+
+.image-one {
+  background-image: url("/images/medicine-1.jpg");
+  animation-delay: 0s;
+}
+
+.image-two {
+  background-image: url("/images/medicine-2.jpg");
+  animation-delay: 6s;
+}
+
+.image-three {
+  background-image: url("/images/medicine-3.jpg");
+  animation-delay: 12s;
+}
+
+.image-four {
+  background-image: url("/images/medicine-4.jpg");
+  animation-delay: 18s;
+}
+
+@keyframes medicineReveal {
+  0% {
+    opacity: 0;
+    transform: scale(1.12) translateY(45px);
+  }
+
+  6% {
+    opacity: 1;
+  }
+
+  12% {
+    transform: scale(1.06) translateY(15px);
+  }
+
+  22% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  27% {
+    opacity: 0;
+    transform: scale(.98) translateY(-25px);
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.medicine-overlay {
+  display: none;
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 768px) {
+  .auth-shell section {
+    gap: 1.5rem;
+  }
+
+  .auth-shell h1 {
+    font-size: clamp(2.2rem, 9vw, 3.5rem);
+  }
+
+  .auth-card {
+    border-radius: 1.5rem;
+  }
+
+  .auth-video {
+    opacity: .38;
+  }
+}
+
+@media (max-width: 420px) {
+  .auth-card {
+    padding: 1.2rem;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+.registration-success-card {
+  animation: successCardEnter 0.65s ease both;
+}
+
+.registration-success {
+  animation: successContentEnter 0.7s ease both;
+}
+
+.success-icon {
+  width: 94px;
+  height: 94px;
+  margin: 0 auto 24px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #d1fae5, #a7f3d0);
+  color: #047857;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 12px 35px rgba(5, 150, 105, 0.16);
+  animation: successIconPop 0.75s cubic-bezier(.2, 1.5, .4, 1) both;
+}
+
+@keyframes successCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes successContentEnter {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes successIconPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-25deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.15) rotate(5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .registration-success-card,
+  .registration-success,
+  .success-icon {
+    animation: none;
+  }
+}
+
+
+/* =========================================
+   DAWATRACK LANDING PAGE
+   FULL-PAGE PHARMACY BACKGROUND
+========================================= */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+.auth-shell {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100vh;
+  padding: 15px 3% !important;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.12),
+      rgba(0, 0, 0, 0.28)
+    ),
+    url("/images/pharmacy-hero.png") center center / cover no-repeat !important;
+
+  background-attachment: fixed !important;
+}
+
+/* MAIN LANDING FRAME */
+
+/* ======================================
+   DAWATRACK LANDING PAGE
+   ====================================== */
+
+.auth-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  padding: 18px 4% !important;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 35, 25, 0.68),
+      rgba(0, 35, 25, 0.38)
+    ),
+    url("/images/pharmacy-hero.png") center center / cover no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+.landing-page-frame {
+  width: 100%;
+  max-width: 1450px;
+  min-height: calc(100vh - 36px);
+  margin: auto;
+  overflow: hidden;
+  background: transparent !important;
+  border: none;
+  border-radius: 22px;
+  box-shadow: none !important;
+}
+
+/* NAVIGATION */
+
+.landing-navbar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 75px;
+  padding: 14px 30px;
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+}
+
+.landing-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #059669;
+  color: white;
+}
+
+.brand-name {
+  color: #17211d;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.brand-name span {
+  color: #059669;
+}
+
+.landing-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.landing-nav button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 2px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+.landing-nav button:hover,
+.landing-nav button.active {
+  color: #059669;
+}
+
+.landing-nav .get-started-btn {
+  padding: 12px 20px;
+  border-radius: 30px;
+  background: #059669;
+  color: white;
+}
+
+.landing-nav .get-started-btn:hover {
+  background: #047857;
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* MAIN TWO-COLUMN LAYOUT */
+
+.landing-content {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(370px, 460px);
+  align-items: center;
+  gap: 55px;
+  min-height: calc(100vh - 125px);
+  padding: 45px 4% !important;
+}
+
+/* LEFT INFORMATION AREA */
+
+.landing-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 500px;
+}
+
+.landing-panel {
+  width: 100%;
+  max-width: 650px;
+  color: white;
+  animation: landingContentIn .45s ease both;
+}
+
+.welcome-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  margin-bottom: 24px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 30px;
+  background: rgba(255,255,255,.14);
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  backdrop-filter: blur(10px);
+   font-family: sans-serif;
+}
+
+.welcome-dot {
+  width: 8px;
+  height: 9px;
+  border-radius: 50%;
+  background: #34d399;
+}
+
+.landing-panel h1 {
+  max-width: 650px;
+  color: white;
+  font-size: clamp(38px, 4.5vw, 64px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -1.5px;
+}
+
+.landing-panel h1 span {
+  display: block;
+  color: #a7f3d0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.landing-panel > p {
+  max-width: 520px;
+  margin-top: 22px;
+  color: #f0fdf4;
+  font-size: 21px;
+  line-height: 1.9;
+}
+
+/* HOME FEATURES */
+
+.welcome-features {
+  display: grid;
+  gap: 17px;
+  margin-top: 30px;
+}
+
+.welcome-features span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: yellow;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.welcome-features svg {
+  color: #a7f3d0;
+}
+
+/* ABOUT INFORMATION */
+
+.left-information {
+  display: grid;
+  gap: 23px;
+  margin-top: 30px;
+}
+
+.left-information > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.information-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: rgba(255,255,255,.15);
+  color: #a7f3d0;
+}
+
+.left-information h3 {
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.left-information p {
+  max-width: 450px;
+  margin-top: 5px;
+  color: #e2f5ec;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+/* FEATURES NUMBERS */
+
+.feature-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.17);
+  color: #a7f3d0;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+/* LEFT GET STARTED BUTTON */
+
+.left-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 23px;
+  margin-top: 30px;
+  border: none;
+  border-radius: 30px;
+  background: white;
+  color: #047857;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .3s ease;
+}
+
+.left-action-btn:hover {
+  transform: translateY(-3px);
+  background: #d1fae5;
+}
+
+/* RIGHT AUTHENTICATION AREA */
+
+.auth-card-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  max-width: 460px !important;
+  margin: 0 !important;
+}
+
+/* INITIAL WELCOME CARD */
+
+.auth-welcome-card {
+  width: 100%;
+  padding: 38px 30px;
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 23px;
+  background: rgba(255,255,255,.97);
+  box-shadow: 0 20px 55px rgba(0,0,0,.22);
+  text-align: center;
+  animation: landingContentIn .45s ease both;
+}
+
+.auth-welcome-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 20px;
+  border-radius: 20px;
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.auth-welcome-label {
+  color: #059669;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+.welcome2{
+  font-size: 21px;
+}
+
+.auth-welcome-card h2 {
+  margin-top: 14px;
+  color: #17211d;
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.auth-welcome-description {
+  margin-top: 14px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.auth-welcome-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 15px;
+  margin-top: 27px;
+  border: none;
+  border-radius: 12px;
+  background: #059669;
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .3s ease;
+}
+
+.auth-welcome-button:hover {
+  background: #047857;
+  transform: translateY(-2px);
+}
+
+.auth-welcome-footer {
+  margin-top: 22px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.auth-welcome-footer button {
+  border: none;
+  background: transparent;
+  color: #059669;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* LOGIN AND REGISTRATION CARD */
+
+.auth-card {
+  width: 100% !important;
+  max-width: 460px !important;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding: 27px !important;
+  border: 1px solid rgba(255,255,255,.85) !important;
+  border-radius: 22px !important;
+  background: rgba(255,255,255,.98) !important;
+  color: #17211d !important;
+  box-shadow: 0 20px 55px rgba(0,0,0,.22) !important;
+  animation: landingContentIn .4s ease both;
+}
+
+.auth-back-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 20px;
+  border: none;
+  background: transparent;
+  color: #059669;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.auth-eyebrow {
+  color: #059669;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.auth-card-heading h2 {
+  margin-top: 5px;
+  color: #17211d;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.auth-card-heading p:not(.auth-eyebrow) {
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.auth-heading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: #ecfdf5;
+  color: #059669;
+
+}
+.auth-submit{
+  background-color: #059669;
+  color: white;
+}
+.admin-access-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.admin-access-row button {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-access-row button:hover {
+  color: #059669;
+}
+
+.role-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 5px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: #f1f5f9;
+}
+
+.role-selector button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 7px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.role-selector button.selected {
+  background: white;
+  color: #047857;
+  box-shadow: 0 2px 8px rgba(0,0,0,.07);
+}
+
+.admin-notice {
+  padding: 10px;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 11px;
+}
+
+/* FORGOT PASSWORD */
+
+.forgot-back-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 18px;
+  border: none;
+  background: transparent;
+  color: #059669;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ANIMATION */
+
+@keyframes landingContentIn {
+  from {
+    opacity: 0;
+    transform: translateY(13px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+  .landing-content {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    gap: 25px;
+    padding: 35px 2% !important;
+  }
+
+  .landing-panel h1 {
+    font-size: 39px;
+  }
+
+  .auth-card {
+    padding: 22px !important;
+  }
+
+  .landing-nav {
+    gap: 17px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .auth-shell {
+    padding: 10px !important;
+    background-attachment: scroll !important;
+    background-position: center !important;
+  }
+
+  .landing-page-frame {
+    min-height: calc(100vh - 20px);
+  }
+
+  .landing-navbar {
+    flex-direction: column;
+    align-items: center;
+    padding: 15px;
+    gap: 14px;
+  }
+
+  .landing-nav {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+
+  .landing-nav button {
+    font-size: 11px;
+  }
+
+  .landing-nav .get-started-btn {
+    padding: 10px 14px;
+  }
+
+  .landing-content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 28px;
+    padding: 30px 10px !important;
+  }
+
+  .landing-left {
+    width: 100%;
+    min-height: auto;
+    padding: 15px 5px;
+  }
+
+  .landing-panel {
+    max-width: 100%;
+  }
+
+  .landing-panel h1 {
+    font-size: 37px;
+  }
+
+  .landing-panel > p {
+    font-size: 14px;
+  }
+
+  .left-information {
+    gap: 18px;
+  }
+
+  .auth-card-wrap {
+    width: 100% !important;
+    max-width: 460px !important;
+  }
+
+  .auth-card,
+  .auth-welcome-card {
+    width: 100%;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 420px) {
+  .landing-nav {
+    gap: 10px;
+  }
+
+  .landing-nav button {
+    font-size: 10px;
+  }
+
+  .landing-panel h1 {
+    font-size: 32px;
+  }
+
+  .auth-welcome-card {
+    padding: 28px 20px;
+  }
+
+  .auth-card {
+    padding: 19px !important;
+  }
+}
+
+/* =====================================
+   DAWATRACK AUTHENTICATION PAGE
+===================================== */
+
+/* ==========================================
+   DAWATRACK AUTH PAGE - MODERN DESIGN
+========================================== */
+
+.auth-page {
+  min-height: 100vh;
+  padding: 35px 20px;
+  background:
+    radial-gradient(circle at 10% 15%, rgba(16, 185, 129, .16), transparent 30%),
+    radial-gradient(circle at 90% 85%, rgba(20, 184, 166, .13), transparent 30%),
+    #edf5f0;
+}
+
+/* MAIN WHITE CONTAINER */
+
+.auth-container {
+  width: 100%;
+  max-width: 1120px;
+  min-height: 700px;
+  border-radius: 25px;
+  background: #fff;
+  box-shadow: 0 25px 70px rgba(15, 45, 32, .13);
+  animation: authAppear .7s ease both;
+}
+
+@keyframes authAppear {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* LEFT BRANDING PANEL */
+
+.auth-container > section:first-child {
+  position: relative;
+  min-height: 700px;
+  padding: 45px;
+  background: #064e3b;
+}
+
+.auth-container > section:first-child > div:first-child {
+  transition: transform 1s ease;
+}
+
+.auth-container > section:first-child:hover > div:first-child {
+  transform: scale(1.04);
+}
+
+/* LEFT SIDE TEXT */
+
+.auth-container > section:first-child h1 {
+  font-size: 29px;
+  letter-spacing: -1px;
+}
+
+.auth-container > section:first-child h2 {
+  font-size: clamp(32px, 3vw, 43px);
+  line-height: 1.2;
+  letter-spacing: -1.5px;
+}
+
+.auth-container > section:first-child p {
+  line-height: 1.9;
+}
+
+/* RIGHT FORM PANEL */
+
+.auth-form-panel {
+  min-width: 0;
+  padding: 45px !important;
+  background: #ffffff;
+}
+
+.auth-form-panel > div {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* BACK TO LANDING */
+
+.auth-back-link {
+  color: #82918a !important;
+  font-size: 12px !important;
+  transition: all .25s ease;
+}
+
+.auth-back-link:hover {
+  color: #047857 !important;
+  transform: translateX(-4px);
+}
+
+/* FORM HEADING */
+
+.auth-card-heading {
+  margin-bottom: 25px !important;
+}
+
+.auth-eyebrow {
+  font-size: 10px !important;
+  letter-spacing: 2.2px;
+  color: #059669 !important;
+}
+
+.auth-card-heading h2 {
+  color: #143c2c !important;
+  font-size: 29px;
+  font-weight: 850;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+.auth-card-heading p {
+  color: #82918a !important;
+  font-size: 13px;
+}
+
+.auth-heading-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  background: #e6f6ed !important;
+  color: #047857 !important;
+}
+
+/* ROLE SELECTION */
+
+.role-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 22px !important;
+}
+
+.role-selector button {
+  min-height: 52px;
+  border: 1px solid #e1eae4;
+  border-radius: 12px;
+  background: #f8fbf9;
+  color: #718078;
+  font-size: 13px;
+  transition: all .25s ease;
+}
+
+.role-selector button:hover {
+  border-color: #059669;
+  background: #f0faf4;
+  color: #047857;
+  transform: translateY(-2px);
+}
+
+.role-selector button.selected {
+  border: 1.5px solid #059669 !important;
+  background: #e9f8ef !important;
+  color: #047857 !important;
+  box-shadow: 0 4px 13px rgba(5, 150, 105, .09);
+}
+
+/* INPUT FIELDS */
+
+.auth-form-panel form label {
+  display: block;
+  min-width: 0;
+}
+
+.auth-form-panel form label > span {
+  margin-bottom: 7px;
+  color: #40574b !important;
+  font-size: 12px !important;
+  font-weight: 700;
+}
+
+.auth-form-panel .field {
+  width: 100%;
+  min-height: 47px;
+  padding: 12px 14px;
+  border: 1px solid #dce8e0;
+  border-radius: 10px;
+  outline: none;
+  background: #f9fcfa;
+  color: #193b2c;
+  font-size: 13px;
+  transition: border-color .25s ease, box-shadow .25s ease,
+    background .25s ease;
+}
+
+.auth-form-panel .field::placeholder {
+  color: #a3b1a9;
+  font-size: 12px;
+}
+
+.auth-form-panel .field:hover {
+  border-color: #a8cdb7;
+}
+
+.auth-form-panel .field:focus {
+  border-color: #059669;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(5, 150, 105, .10);
+}
+
+/* PASSWORD VISIBILITY */
+
+.auth-form-panel form .relative button {
+  color: #91a198;
+  transition: color .2s ease;
+}
+
+.auth-form-panel form .relative button:hover {
+  color: #047857;
+}
+
+/* ADMIN ACCESS */
+
+.admin-access-row button {
+  color: #047857 !important;
+  font-size: 11px !important;
+  font-weight: 750;
+}
+
+.admin-access-row button:hover {
+  color: #064e3b !important;
+}
+
+/* ADMIN NOTICE */
+
+.admin-notice {
+  border: 1px solid #dbeafe !important;
+  border-radius: 11px;
+  background: #eff6ff !important;
+  color: #1e40af !important;
+  font-size: 11px !important;
+}
+
+/* FORGOT PASSWORD */
+
+.forgot-back-button {
+  color: #047857 !important;
+  font-size: 12px !important;
+}
+
+/* SIGN IN / REGISTER BUTTON */
+
+.auth-form-panel .btn-primary {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 11px !important;
+  background: linear-gradient(110deg, #047857, #059669) !important;
+  color: white !important;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 7px 18px rgba(4, 120, 87, .18);
+  transition: all .3s ease;
+}
+
+.auth-form-panel .btn-primary:hover {
+  background: linear-gradient(110deg, #065f46, #047857) !important;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(4, 120, 87, .23);
+}
+
+.auth-form-panel .btn-primary:active {
+  transform: scale(.98);
+}
+
+/* NOTIFICATION */
+
+.auth-form-panel form > p {
+  border-radius: 10px;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* FOOTER LINKS */
+
+.auth-form-panel > div > p {
+  font-size: 12px;
+}
+
+.auth-form-panel > div > p button {
+  color: #047857;
+  font-weight: 800;
+}
+
+.auth-form-panel > div > p button:hover {
+  color: #064e3b;
+  text-decoration: underline;
+}
+
+/* MOBILE BRANDING */
+
+.auth-form-panel .lg\:hidden {
+  border-top: 1px solid #edf2ee;
+  padding-top: 18px;
+}
+
+/* TABLET */
+
+@media (max-width: 1023px) {
+  .auth-page {
+    padding: 20px;
+  }
+
+  .auth-container {
+    max-width: 600px;
+    min-height: 650px;
+    grid-template-columns: 1fr;
+  }
+
+  .auth-container > section:first-child {
+    display: none;
+  }
+
+  .auth-form-panel {
+    min-height: 650px;
+    padding: 40px !important;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 520px) {
+  .auth-page {
+    padding: 0;
+    background: #f1f7f3;
+  }
+
+  .auth-container {
+    min-height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .auth-form-panel {
+    min-height: 100vh;
+    padding: 25px 20px !important;
+  }
+
+  .auth-card-heading h2 {
+    font-size: 25px;
+  }
+
+  .auth-heading-icon {
+    width: 43px;
+    height: 43px;
+  }
+
+  .auth-form-panel .field {
+    min-height: 45px;
+  }
+
+  .role-selector {
+    gap: 8px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-page *,
+  .auth-page *::before,
+  .auth-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =========================================
+   PHARMACY OFFERS PAGE
+========================================= */
+.offers-page {
+  --offers-teal: #087f73;
+  --offers-mint: #dff7ef;
+  --offers-navy: #12352f;
+  width: 100%;
+}
+
+.offers-live-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid #dbe7e3;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #64748b;
+  font-size: 12px;
+  box-shadow: 0 8px 24px rgba(18, 53, 47, 0.06);
+}
+
+.offers-live-summary strong { color: var(--offers-navy); font-size: 15px; }
+.offers-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #19a974; box-shadow: 0 0 0 4px #dff7ef; }
+
+.offers-notice {
+  margin-bottom: 16px;
+  border: 1px solid #fde68a;
+  border-radius: 14px;
+  background: #fffbeb;
+  padding: 13px 16px;
+  color: #92400e;
+  font-size: 13px;
+}
+
+.offers-builder {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 28px;
+  border: 1px solid rgba(180, 205, 197, 0.85);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(242,250,247,.96));
+  padding: 20px;
+  box-shadow: 0 18px 44px rgba(18, 53, 47, 0.08);
+}
+
+.offers-builder::after {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  right: -95px;
+  top: -115px;
+  border: 26px solid rgba(8, 127, 115, 0.055);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.offers-builder-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.offers-builder-heading h3,
+.offers-section-heading h3 {
+  margin: 2px 0 0;
+  color: var(--offers-navy);
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.offers-builder-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--offers-mint);
+  color: var(--offers-teal);
+}
+
+.offers-kicker {
+  margin: 0;
+  color: #7b948d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.offers-form-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 0.65fr 0.75fr 0.75fr auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.offers-field { display: grid; gap: 7px; min-width: 0; }
+.offers-field > span { color: #5e716b; font-size: 11px; font-weight: 800; }
+.offers-field .field { min-height: 44px; border-color: #dce7e3; background: rgba(255,255,255,.92); }
+.offers-field .field:disabled { background: #f1f5f4; }
+
+.offers-discount-input { position: relative; }
+.offers-discount-input .field { padding-right: 38px; }
+.offers-discount-input b {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--offers-teal);
+}
+
+.offers-publish {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--offers-teal);
+  padding: 10px 16px;
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 10px 20px rgba(8,127,115,.18);
+  transition: transform .18s ease, background .18s ease;
+}
+.offers-publish:hover:not(:disabled) { transform: translateY(-2px); background: #066b62; }
+.offers-publish:disabled { cursor: not-allowed; opacity: .48; box-shadow: none; }
+
+.offers-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.offers-section-heading > span {
+  border: 1px solid #dde7e3;
+  border-radius: 999px;
+  background: rgba(255,255,255,.75);
+  padding: 6px 10px;
+  color: #71837e;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.offers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.offer-card {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid #e2ebe7;
+  border-radius: 18px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 12px 32px rgba(18,53,47,.07);
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+.offer-card:hover { transform: translateY(-4px); box-shadow: 0 18px 38px rgba(18,53,47,.12); }
+.offer-card-accent { height: 5px; background: #94aaa3; }
+.offer-card-live .offer-card-accent { background: linear-gradient(90deg, #087f73, #35c1a2); }
+.offer-card-scheduled .offer-card-accent { background: linear-gradient(90deg, #e4a11b, #f3cb67); }
+.offer-card-paused .offer-card-accent { background: #aab7b3; }
+
+.offer-card-top,
+.offer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.offer-card-top { padding: 14px 16px 0; }
+.offer-medicine-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  background: #edf7f4;
+  color: var(--offers-teal);
+}
+.offer-status { border-radius: 999px; }
+.offer-status-live { background: #dff7ef !important; color: #087f73 !important; }
+.offer-status-scheduled { background: #fff6d9 !important; color: #9a6700 !important; }
+.offer-status-paused { background: #f1f5f4 !important; color: #64748b !important; }
+
+.offer-card-content { padding: 13px 16px 16px; }
+.offer-medicine-name {
+  overflow: hidden;
+  margin: 0 0 3px;
+  color: #7b8d88;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.offer-card-content h3 {
+  min-height: 44px;
+  margin: 0;
+  color: #18352f;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.offer-price-row {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 13px;
+  border-top: 1px dashed #dde8e4;
+  padding-top: 12px;
+}
+.offer-price-row > strong { color: var(--offers-teal); font-size: 28px; line-height: 1; }
+.offer-price-row > strong span { font-size: 10px; letter-spacing: .08em; }
+.offer-price-row > div { display: grid; text-align: right; }
+.offer-price-row small { color: #94a3a0; font-size: 9px; text-transform: uppercase; }
+.offer-price-row b { color: #314842; font-size: 14px; }
+.offer-dates { display: flex; align-items: center; gap: 7px; margin-top: 13px; color: #7b8d88; font-size: 11px; }
+.offer-dates i { width: 12px; height: 1px; background: #bccac6; }
+
+.offer-actions {
+  border-top: 1px solid #edf2f0;
+  padding: 10px 16px;
+}
+.offer-toggle,
+.offer-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dfe8e5;
+  background: white;
+  color: #52645f;
+  transition: background .16s ease, color .16s ease;
+}
+.offer-toggle { gap: 7px; min-height: 36px; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 800; }
+.offer-delete { width: 36px; height: 36px; border-radius: 10px; color: #b45353; }
+.offer-toggle:hover { background: #edf7f4; color: var(--offers-teal); }
+.offer-delete:hover { background: #fff1f2; border-color: #fecdd3; color: #e11d48; }
+
+.offers-empty {
+  border: 1px dashed #cadbd5;
+  border-radius: 18px;
+  background: rgba(255,255,255,.72);
+  padding: 38px 20px;
+  text-align: center;
+}
+.offers-empty > div { display: grid; width: 48px; height: 48px; margin: 0 auto 10px; place-items: center; border-radius: 15px; background: #edf7f4; color: var(--offers-teal); }
+.offers-empty h3 { margin: 0; color: #24433c; }
+.offers-empty p { margin: 5px 0 0; color: #7b8d88; font-size: 13px; }
+
+@media (max-width: 1180px) {
+  .offers-form-grid { grid-template-columns: 1.4fr 1fr 0.65fr 0.75fr 0.75fr; }
+  .offers-publish { grid-column: 1 / -1; }
+  .offers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .offers-live-summary { align-self: flex-start; }
+  .offers-builder { border-radius: 17px; padding: 16px; }
+  .offers-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .offers-field-wide { grid-column: 1 / -1; }
+  .offers-publish { grid-column: 1 / -1; }
+  .offers-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .offers-form-grid { grid-template-columns: 1fr; }
+  .offers-field-wide,
+  .offers-publish { grid-column: auto; }
+  .offers-section-heading { align-items: center; }
+  .offers-section-heading h3 { font-size: 16px; }
+  .offer-card-content h3 { min-height: auto; }
+  .offer-price-row > strong { font-size: 24px; }
+}
+
+
+
+/* In src/index.css — overrides inline width/height on MedicineImage */
+img[alt][loading="lazy"].rounded-xl {
+  width: 100% !important;
+  max-width: 340px !important; /* adjust or remove cap if you want full container width */
+  height: 240px !important;   /* increase/decrease as needed */
+  object-fit: cover;
+}
+
+
+@import "tailwindcss";
+
+/* ==========================================================================
+   DawaTrack Authentication, Role Themes & Post-Sign-In Welcome Pop-Up
+   ========================================================================== */
+
+:root {
+  --auth-primary: #059669;
+  --auth-primary-hover: #047857;
+  --auth-primary-soft: #ecfdf5;
+  --auth-primary-border: #10b981;
+  --auth-overlay-start: rgba(6, 78, 59, 0.86);
+  --auth-overlay-end: rgba(15, 23, 42, 0.88);
+}
+
+.auth-page.role-customer,
+.auth-welcome-popup.role-customer {
+  --auth-primary: #059669;
+  --auth-primary-hover: #047857;
+  --auth-primary-soft: #ecfdf5;
+  --auth-primary-border: #10b981;
+  --auth-overlay-start: rgba(6, 78, 59, 0.86);
+  --auth-overlay-end: rgba(15, 23, 42, 0.88);
+}
+
+.auth-page.role-pharmacy,
+.auth-welcome-popup.role-pharmacy {
+  --auth-primary: #1d4ed8;
+  --auth-primary-hover: #1e40af;
+  --auth-primary-soft: #eff6ff;
+  --auth-primary-border: #3b82f6;
+  --auth-overlay-start: rgba(30, 58, 138, 0.88);
+  --auth-overlay-end: rgba(15, 23, 42, 0.9);
+}
+
+.auth-page.role-admin,
+.auth-welcome-popup.role-admin {
+  --auth-primary: #0f766e;
+  --auth-primary-hover: #115e59;
+  --auth-primary-soft: #f0fdfa;
+  --auth-primary-border: #14b8a6;
+  --auth-overlay-start: rgba(19, 78, 74, 0.9);
+  --auth-overlay-end: rgba(15, 23, 42, 0.92);
+}
+
+/* Main Page & Container */
+.auth-page {
+  background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 50%, #eff6ff 100%);
+}
+
+.auth-page.role-pharmacy {
+  background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 55%, #ecfeff 100%);
+}
+
+.auth-container {
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+/* Left Branding Panel */
+.auth-brand-panel {
+  background-color: #0f172a;
+}
+
+.auth-brand-overlay {
+  background: linear-gradient(
+    160deg,
+    var(--auth-overlay-start) 0%,
+    var(--auth-overlay-end) 100%
+  );
+  transition: background 0.4s ease;
+}
+
+/* Right Form Panel & Accents */
+.auth-form-panel {
+  position: relative;
+}
+
+.auth-back-link:hover {
+  color: var(--auth-primary);
+}
+
+.auth-eyebrow {
+  color: var(--auth-primary);
+  text-transform: uppercase;
+}
+
+.auth-heading-icon {
+  background: var(--auth-primary-soft);
+  color: var(--auth-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.auth-accent {
+  color: var(--auth-primary);
+}
+
+.auth-accent:hover {
+  color: var(--auth-primary-hover);
+}
+
+/* Inputs */
+.auth-form-panel .field {
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  padding: 0.72rem 0.9rem;
+  font-size: 0.875rem;
+  color: #0f172a;
+  background-color: #ffffff;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-form-panel .field:focus {
+  border-color: var(--auth-primary-border);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--auth-primary) 16%, transparent);
+}
+
+/* Primary Form Submit Button */
+.auth-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  border: none;
+  border-radius: 0.75rem;
+  background-color: var(--auth-primary);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 22px -6px color-mix(in srgb, var(--auth-primary) 55%, transparent);
+  transition: background-color 0.25s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+.auth-submit:hover:not(:disabled) {
+  background-color: var(--auth-primary-hover);
+  transform: translateY(-1px);
+}
+
+.auth-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Post-Sign-In Pop-Up, Rotating Star & Staggered Words
+   ========================================================================== */
+
+@keyframes welcomeModalPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) translateY(20px);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1.03) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes welcomeStarSpin {
+  0% {
+    transform: rotate(0deg) scale(0.88);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.08);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes welcomePulseHalo {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.12;
+  }
+}
+
+@keyframes welcomeWordRise {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes welcomeProgressFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.auth-welcome-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(6px);
+}
+
+.auth-welcome-popup {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 430px;
+  padding: 2.35rem 1.85rem 1.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.34);
+  text-align: center;
+  animation: welcomeModalPop 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-welcome-star-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 1.35rem;
+}
+
+.auth-welcome-star-halo {
+  position: absolute;
+  inset: 4px;
+  border-radius: 9999px;
+  background: var(--auth-primary-soft);
+  animation: welcomePulseHalo 2.2s ease-in-out infinite;
+}
+
+.auth-welcome-star-ring {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--auth-primary-border);
+  animation: welcomeStarSpin 5.5s linear infinite;
+}
+
+.auth-welcome-star-core {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  background: var(--auth-primary-soft);
+  color: var(--auth-primary);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--auth-primary) 24%, transparent);
+}
+
+.auth-welcome-label {
+  display: inline-block;
+  color: var(--auth-primary);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.auth-welcome-popup h2 {
+  margin-top: 0.65rem;
+  color: #0f172a;
+  font-size: 1.65rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.auth-welcome-description {
+  margin-top: 0.75rem;
+  color: #64748b;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.auth-welcome-word {
+  opacity: 0;
+  animation: welcomeWordRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.auth-welcome-word--1 {
+  animation-delay: 0.1s;
+}
+
+.auth-welcome-word--2 {
+  animation-delay: 0.22s;
+}
+
+.auth-welcome-word--3 {
+  animation-delay: 0.34s;
+}
+
+.auth-welcome-word--4 {
+  animation-delay: 0.46s;
+}
+
+.auth-welcome-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: 0.925rem 1.25rem;
+  border: none;
+  border-radius: 0.75rem;
+  background: var(--auth-primary);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+}
+
+.auth-welcome-button:hover {
+  background: var(--auth-primary-hover);
+  transform: translateY(-2px);
+}
+
+.auth-welcome-progress {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  margin-top: 1.15rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: #e2e8f0;
+}
+
+.auth-welcome-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: var(--auth-primary);
+  animation: welcomeProgressFill 2.2s linear forwards;
+}
+
+.auth-welcome-footer {
+  margin-top: 1.1rem;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.auth-welcome-footer button {
+  border: none;
+  background: transparent;
+  color: var(--auth-primary);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.auth-welcome-footer button:hover {
+  color: var(--auth-primary-hover);
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-welcome-popup,
+  .auth-welcome-star-ring,
+  .auth-welcome-star-halo,
+  .auth-welcome-word,
+  .auth-welcome-progress-bar {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+
+/* Fix universal box-sizing typo */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 1. Let the landing section span full width instead of a narrow left column */
+.auth-shell .landing-content.dawa-unified-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  grid-template-columns: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 2.5rem 1.5rem 3.5rem !important;
+}
+
+.auth-shell .landing-left.dawa-unified-inner,
+.auth-shell .landing-panel {
+  max-width: 92rem !important;
+  width: 100% !important;
+  align-items: center !important;
+  text-align: center !important;
+}
+
+/* 2. Match Welcome to DawaTrack font, yellow color, larger size, and single continuous line */
+.auth-shell .dawa-unified-inner h1.dawa-hero-heading,
+.auth-shell .dawa-unified-inner h1.dawa-hero-heading span {
+  display: inline !important;
+  font-family: 'Fraunces', Georgia, serif !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  font-size: clamp(2.1rem, 3.8vw, 3.4rem) !important;
+  line-height: 1.15 !important;
+  color: #fde047 !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* 3. Keep headings & the Features line on one continuous line on desktop */
+@media (min-width: 768px) {
+  .auth-shell .dawa-unified-inner h1.dawa-hero-heading,
+  .auth-shell .dawa-unified-inner p.dawa-continuous-line {
+    white-space: nowrap !important;
+    max-width: none !important;
+  }
+}
+
+/* 4. Larger DawaTrack icon badge in navbar */
+.auth-shell .landing-brand .brand-icon {
+  width: 50px !important;
+  height: 50px !important;
+}
+
+/* 5. Round About cards with wider, larger images */
+.auth-shell .dawa-about-round-card {
+  width: 22rem !important;
+  height: 22rem !important;
+  border-radius: 50% !important;
+}
+
+.auth-shell .dawa-about-round-img,
+.auth-shell .dawa-about-round-fallback {
+  width: 8.5rem !important;
+  height: 6rem !important;
+  border-radius: 1rem !important;
+}
+
+/* Space between h1 and p inside the DawaTrack landing panel */
+.auth-shell .dawa-unified-inner h1 {
+  margin-bottom: 1.15rem !important;
+}
+
+.auth-shell .dawa-unified-inner h1 + p,
+.auth-shell .dawa-unified-inner p.dawa-continuous-line {
+  margin-top: 0.5rem !important;
+}
+
+/* =========================================
+   DAWATRACK FOOTER STYLESHEET
+========================================= */
+
+.dawa-landing-footer {
+  position: relative;
+  z-index: 10;
+  margin-top: 2.25rem;
+  padding: 2rem 2.25rem 1.45rem;
+  border-radius: 22px;
+  background: linear-gradient(
+    145deg,
+    rgba(6, 78, 59, 0.95),
+    rgba(4, 47, 36, 0.97)
+  );
+  border: 1.5px solid rgba(167, 243, 208, 0.45);
+  box-shadow:
+    0 20px 44px rgba(2, 20, 16, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  color: #f0fdf4;
+  text-align: left;
+  overflow: hidden;
+}
+
+.dawa-landing-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #10b981, #fde047, #a7f3d0);
+}
+
+.dawa-footer-inner {
+  display: grid;
+  grid-template-columns: minmax(250px, 1.45fr) minmax(170px, 1fr) minmax(220px, 1.15fr);
+  gap: 2.25rem;
+  padding-bottom: 1.65rem;
+  border-bottom: 1px solid rgba(167, 243, 208, 0.2);
+}
+
+.dawa-footer-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.dawa-footer-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  background: #059669;
+  border: 1.5px solid #a7f3d0;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(2, 20, 16, 0.3);
+}
+
+.dawa-footer-name {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.dawa-footer-name span {
+  color: #fde047;
+}
+
+.dawa-footer-copy,
+.dawa-footer-cta p {
+  margin: 0.8rem 0 0;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: #d1fae5;
+}
+
+.dawa-footer-pill {
+  margin-top: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 9999px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(167, 243, 208, 0.35);
+  color: #fde047;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.dawa-footer-links h4,
+.dawa-footer-cta h4 {
+  margin: 0 0 0.85rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #fde047;
+}
+
+.dawa-footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.dawa-footer-links button {
+  padding: 0.2rem 0;
+  border: none;
+  background: transparent;
+  color: #ecfdf5;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.dawa-footer-links button:hover {
+  color: #fde047;
+  transform: translateX(4px);
+}
+
+.dawa-footer-auth-btn {
+  margin-top: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.25rem;
+  border-radius: 0.85rem;
+  border: 1.5px solid #fde047;
+  background: #059669;
+  color: #ffffff;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(2, 20, 16, 0.32);
+  transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+}
+
+.dawa-footer-auth-btn:hover {
+  background: #fde047;
+  color: #064e3b;
+  transform: translateY(-2px);
+}
+
+.dawa-footer-bottom {
+  padding-top: 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  font-size: 0.86rem;
+  color: #a7f3d0;
+}
+
+.dawa-footer-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #ecfdf5;
+  font-weight: 500;
+}
+
+.dawa-footer-copyright {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: #6ee7b7;
+}
+
+@media (max-width: 900px) {
+  .dawa-footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dawa-footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .dawa-landing-footer {
+    padding: 1.5rem 1.25rem 1.15rem;
+    border-radius: 18px;
+  }
+
+  .dawa-footer-inner {
+    grid-template-columns: 1fr;
+    gap: 1.65rem;
+  }
+
+  .dawa-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

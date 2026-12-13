@@ -1,0 +1,9 @@
+Django>=5.0,<5.3
+djangorestframework>=3.15,<3.17
+djangorestframework-simplejwt>=5.3,<5.6
+django-cors-headers>=4.4,<4.8
+python-dotenv>=1.0
+requests>=2.32
+gunicorn>=22.0
+# Only needed when using PostgreSQL (set DB_NAME in .env):
+
