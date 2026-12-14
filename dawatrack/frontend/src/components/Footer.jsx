@@ -42,10 +42,10 @@ export default function Footer({ onNavigateSection }) {
             Home
           </button>
           <button type="button" onClick={() => handleSectionClick('about')}>
-            About DawaTrack
+            About 
           </button>
           <button type="button" onClick={() => handleSectionClick('features')}>
-            Three Simple Steps
+            Features
           </button>
           <button
             type="button"

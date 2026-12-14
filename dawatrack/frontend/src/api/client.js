@@ -1,3 +1,6 @@
+
+
+
 // Small fetch wrapper: base URL, JWT header, automatic refresh on 401, readable errors.
 const BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
 const ACCESS = 'dawatrack_access'
@@ -93,3 +96,12 @@ export async function request(path, { method = 'GET', body, params, auth = true 
 
 // DRF paginates lists as {count, results}; most screens just want the array.
 export const unwrap = (data) => (Array.isArray(data) ? data : data?.results ?? [])
+
+export const ordersApi = {
+  list: (params) => request('/orders/', { params }).then(unwrap),
+  retrieve: (id) => request(`/orders/${id}/`),
+  checkout: (body) => request('/orders/checkout/', { method: 'POST', body }),
+  cancel: (id) => request(`/orders/${id}/cancel/`, { method: 'POST' }),
+  setStatus: (id, status) => request(`/orders/${id}/status/`, { method: 'POST', body: { status } }),
+  platformActivity: () => request('/admin/platform-activity/'),
+}

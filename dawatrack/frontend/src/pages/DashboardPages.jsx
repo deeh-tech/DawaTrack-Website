@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Users, Store, Pill, BadgePercent, ClipboardList, Package, Wallet, AlertTriangle } from 'lucide-react'
 import StatCard from '../components/StatCard'
 import SectionHeader from '../components/SectionHeader'
-import { BarsChart, ReservationStatusPieChart, InventoryLevelsBarChart } from '../components/Charts'
+import { ReservationStatusPieChart, InventoryLevelsBarChart } from '../components/Charts'
 import { Badge, ErrorBox, Loading } from '../components/Status'
 import MedicineImage from '../components/MedicineImage'
 import { catalogApi, ordersApi, statsApi } from '../api'
@@ -40,6 +40,64 @@ const STAT_MEDIA = {
   },
 }
 
+const STATUS_CONFIG = [
+  { key: 'pending', label: 'Pending', bar: 'bg-amber-500', axisText: 'text-amber-700', pill: 'bg-amber-50 text-amber-800 border-amber-200', dot: 'bg-amber-500' },
+  { key: 'paid', label: 'Paid', bar: 'bg-emerald-600', axisText: 'text-emerald-700', pill: 'bg-emerald-50 text-emerald-800 border-emerald-200', dot: 'bg-emerald-600' },
+  { key: 'completed', label: 'Completed', bar: 'bg-sky-600', axisText: 'text-sky-700', pill: 'bg-sky-50 text-sky-800 border-sky-200', dot: 'bg-sky-600' },
+  { key: 'cancelled', label: 'Cancelled', bar: 'bg-rose-500', axisText: 'text-rose-700', pill: 'bg-rose-50 text-rose-800 border-rose-200', dot: 'bg-rose-500' },
+]
+
+const EXTRA_COLORS = [
+  { bar: 'bg-indigo-600', axisText: 'text-indigo-700', pill: 'bg-indigo-50 text-indigo-800 border-indigo-200', dot: 'bg-indigo-600' },
+  { bar: 'bg-teal-600', axisText: 'text-teal-700', pill: 'bg-teal-50 text-teal-800 border-teal-200', dot: 'bg-teal-600' },
+]
+
+function getCurrentMonthKey() {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  return `${year}-${month}`
+}
+
+function normalizeStatusKey(raw) {
+  const cleaned = String(raw || '').trim().toLowerCase()
+  if (cleaned === 'collected' || cleaned === 'ready') return 'completed'
+  if (cleaned === 'canceled') return 'cancelled'
+  return cleaned
+}
+
+function getStatusMeta(rawKey, extraIndex = 0) {
+  const key = normalizeStatusKey(rawKey)
+  const known = STATUS_CONFIG.find(item => item.key === key)
+  if (known) return known
+  const fallback = EXTRA_COLORS[extraIndex % EXTRA_COLORS.length]
+  const label = key ? key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : 'Other'
+  return { key, label, ...fallback }
+}
+
+function formatMonthLabel(ym) {
+  if (!ym || ym === 'all') return 'All months'
+  const [y, m] = ym.split('-').map(Number)
+  if (!y || !m) return ym
+  return new Date(y, m - 1, 1).toLocaleDateString('en-KE', { month: 'long', year: 'numeric' })
+}
+
+function buildYearMonthOptions(baseYear, extraMonths = []) {
+  const options = []
+  for (let m = 1; m <= 12; m += 1) {
+    const mm = String(m).padStart(2, '0')
+    options.push(`${baseYear}-${mm}`)
+  }
+
+  for (const ym of extraMonths) {
+    if (/^\d{4}-\d{2}$/.test(ym) && !options.includes(ym)) {
+      options.push(ym)
+    }
+  }
+
+  return options.sort()
+}
+
 function ImageStatCard({ title, value, mediaKey }) {
   const [failed, setFailed] = useState(false)
   const media = STAT_MEDIA[mediaKey] || STAT_MEDIA.medicine
@@ -68,6 +126,196 @@ function ImageStatCard({ title, value, mediaKey }) {
             onError={() => setFailed(true)}
             className="h-full w-full object-cover"
           />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function PharmacyActivityBarChart() {
+  const currentMonth = getCurrentMonthKey()
+  const currentYear = Number(currentMonth.split('-')[0]) || new Date().getFullYear()
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth)
+  const [selectedStatus, setSelectedStatus] = useState('pending')
+  const [selectedPharmacyId, setSelectedPharmacyId] = useState(null)
+
+  const { data, loading, error, reload } = useApi(
+    () => ordersApi.platformActivity(selectedMonth === 'all' ? undefined : { month: selectedMonth }),
+    [selectedMonth]
+  )
+
+  if (loading && !data) return <Loading />
+  if (error) return <ErrorBox message={error} onRetry={reload} />
+
+  const rawTypes = Array.isArray(data?.types) ? data.types : []
+  const pharmacies = Array.isArray(data?.pharmacies) ? data.pharmacies : []
+  const backendMonths = Array.isArray(data?.months) ? data.months : []
+  const monthOptions = buildYearMonthOptions(currentYear, backendMonths)
+
+  if (!pharmacies.length) {
+    return <p className="py-6 text-sm text-slate-500">No pharmacies registered yet.</p>
+  }
+
+  const seenKeys = new Set()
+  const uniqueStatusKeys = []
+
+  for (const cfg of STATUS_CONFIG) {
+    seenKeys.add(cfg.key)
+    uniqueStatusKeys.push(cfg.key)
+  }
+  for (const t of rawTypes) {
+    const k = normalizeStatusKey(t)
+    if (k && !seenKeys.has(k)) {
+      seenKeys.add(k)
+      uniqueStatusKeys.push(k)
+    }
+  }
+
+  const activeKey = uniqueStatusKeys.includes(selectedStatus)
+    ? selectedStatus
+    : uniqueStatusKeys[0] || 'pending'
+  const activeMeta = getStatusMeta(activeKey)
+
+  const getPharmacyStatusCount = (pharmacy, targetKey) => {
+    const byType = pharmacy.by_type || {}
+    let sum = 0
+    for (const [k, val] of Object.entries(byType)) {
+      if (normalizeStatusKey(k) === targetKey) {
+        sum += Number(val ?? 0)
+      }
+    }
+    return sum
+  }
+
+  const maxCount = Math.max(
+    1,
+    ...pharmacies.map(p => getPharmacyStatusCount(p, activeKey))
+  )
+
+  const focusedPharmacy =
+    pharmacies.find(p => p.pharmacy_id === selectedPharmacyId) || null
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {uniqueStatusKeys.map((key, idx) => {
+            const meta = getStatusMeta(key, idx)
+            const isActive = key === activeKey
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setSelectedStatus(key)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                  isActive
+                    ? 'border-slate-900 bg-slate-900 text-white shadow-2xs'
+                    : `${meta.pill} hover:opacity-90`
+                }`}
+              >
+                <span className={`h-2 w-2 rounded-full ${isActive ? 'bg-white' : meta.dot}`} />
+                {meta.label}
+              </button>
+            )
+          })}
+        </div>
+
+        <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+          <span>Month</span>
+          <select
+            value={selectedMonth}
+            onChange={(e) => setSelectedMonth(e.target.value)}
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800"
+          >
+            <option value="all">All months</option>
+            {monthOptions.map((m) => (
+              <option key={m} value={m}>
+                {formatMonthLabel(m)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-slate-200/80 bg-slate-50/50 p-4">
+        <div className="mb-2 flex items-center justify-between text-xs text-slate-500">
+          <span>
+            Showing <strong className="text-slate-800">{activeMeta.label}</strong> reservations ·{' '}
+            <strong className="text-slate-800">{formatMonthLabel(selectedMonth)}</strong>
+          </span>
+          <span>Max: {maxCount}</span>
+        </div>
+
+        <div className="flex min-w-[480px] items-stretch gap-3">
+          <div className="flex h-56 flex-col justify-between pb-8 pt-4 text-right text-[11px] font-semibold text-slate-400">
+            <span>{maxCount}</span>
+            <span>{Math.round(maxCount / 2)}</span>
+            <span>0</span>
+          </div>
+
+          <div className="flex h-56 flex-1 items-end gap-4 border-b border-l border-slate-200 px-3 pt-4 pb-2">
+            {pharmacies.map((pharmacy) => {
+              const count = getPharmacyStatusCount(pharmacy, activeKey)
+              const hasOrders = count > 0
+              const pct = hasOrders ? Math.round((count / maxCount) * 100) : 0
+              const isSelected = selectedPharmacyId === pharmacy.pharmacy_id
+
+              return (
+                <button
+                  key={pharmacy.pharmacy_id}
+                  type="button"
+                  onClick={() =>
+                    setSelectedPharmacyId(prev =>
+                      prev === pharmacy.pharmacy_id ? null : pharmacy.pharmacy_id
+                    )
+                  }
+                  className={`group flex h-full min-w-[92px] flex-1 flex-col items-center justify-end rounded-t-lg px-1.5 transition focus:outline-none ${
+                    isSelected ? 'bg-emerald-50/80 ring-1 ring-emerald-300' : 'hover:bg-white/80'
+                  }`}
+                >
+                  <div className="flex h-36 w-full flex-col items-center justify-end">
+                    {hasOrders && (
+                      <>
+                        <span className={`mb-1 text-xs font-extrabold ${activeMeta.axisText}`}>
+                          {count}
+                        </span>
+                        <div
+                          className={`w-full max-w-[34px] rounded-t-md ${activeMeta.bar} transition-all duration-200`}
+                          style={{ height: `${Math.max(pct, 8)}%` }}
+                        />
+                      </>
+                    )}
+                  </div>
+
+                  <span className="mt-2 line-clamp-1 w-full border-t border-slate-200/80 pt-1.5 text-center text-xs font-bold text-slate-800">
+                    {pharmacy.pharmacy_name}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
+      {focusedPharmacy && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/50 px-4 py-2.5 text-xs">
+          <span className="font-bold text-slate-800">
+            {focusedPharmacy.pharmacy_name} ({formatMonthLabel(selectedMonth)}):
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {uniqueStatusKeys.map((k, idx) => {
+              const meta = getStatusMeta(k, idx)
+              const val = getPharmacyStatusCount(focusedPharmacy, k)
+              return (
+                <span
+                  key={k}
+                  className="rounded-md border border-slate-200 bg-white px-2 py-0.5 font-semibold text-slate-700"
+                >
+                  {meta.label}: <strong>{val > 0 ? val : '–'}</strong>
+                </span>
+              )
+            })}
+          </div>
         </div>
       )}
     </div>
@@ -204,7 +452,7 @@ export function AdminDashboard() {
     <SectionHeader title="Platform overview" description="Monitor DawaTrack users, pharmacies, listings and transactions." action={<span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">System operational</span>}/>
     <ErrorBox message={stats.error} onRetry={stats.reload}/>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><StatCard title="Registered customers" value={s.customers ?? '–'} icon={Users}/><StatCard title="Registered pharmacies" value={s.pharmacies ?? '–'} icon={Store}/><StatCard title="Medicine listings" value={s.listings ?? '–'} icon={Pill}/><StatCard title="Paid order value" value={s.revenue != null ? money(s.revenue) : '–'} icon={Wallet}/></div>
-    <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]"><div className="panel p-5"><SectionHeader title="Platform activity" description="Reservations placed per month."/><BarsChart data={s.monthly || []}/></div><div className="panel p-5"><SectionHeader title="Pending actions" description="Items requiring administrator review."/><div className="space-y-3"><Link to="/admin/pharmacies"><ActionRow icon={Store} title="Pharmacy approvals" count={`${s.pendingApprovals ?? 0} pending`} tone="amber"/></Link><Link to="/admin/payments"><ActionRow icon={AlertTriangle} title="Payment reconciliation" count="Review payments" tone="rose"/></Link><ActionRow icon={BadgePercent} title="Active promotions" count={`${s.activeOffers ?? 0} running`} tone="blue"/></div><Link to="/admin/pharmacies" className="mt-5 inline-flex text-sm font-semibold text-emerald-700">Review submissions →</Link></div></div>
+    <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]"><div className="panel p-5"><SectionHeader title="Platform activity" description="Reservation types and counts across all pharmacies."/><PharmacyActivityBarChart/></div><div className="panel p-5"><SectionHeader title="Pending actions" description="Items requiring administrator review."/><div className="space-y-3"><Link to="/admin/pharmacies"><ActionRow icon={Store} title="Pharmacy approvals" count={`${s.pendingApprovals ?? 0} pending`} tone="amber"/></Link><Link to="/admin/payments"><ActionRow icon={AlertTriangle} title="Payment reconciliation" count="Review payments" tone="rose"/></Link><ActionRow icon={BadgePercent} title="Active promotions" count={`${s.activeOffers ?? 0} running`} tone="blue"/></div><Link to="/admin/pharmacies" className="mt-5 inline-flex text-sm font-semibold text-emerald-700">Review submissions →</Link></div></div>
     <div className="panel mt-6 p-5"><SectionHeader title="Recent platform reservations" description="Latest activity across pharmacies."/><ReservationMini admin/></div>
   </>
 }

@@ -33,6 +33,7 @@ export const ordersApi = {
   checkout: (body) => request('/orders/checkout/', { method: 'POST', body }),
   cancel: (id) => request(`/orders/${id}/cancel/`, { method: 'POST' }),
   setStatus: (id, status) => request(`/orders/${id}/status/`, { method: 'POST', body: { status } }),
+  platformActivity: (params) => request('/admin/platform-activity/' , {params}),
 }
 
 export const paymentsApi = {
